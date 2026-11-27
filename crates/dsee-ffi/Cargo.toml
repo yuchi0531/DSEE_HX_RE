@@ -1,0 +1,13 @@
+[package]
+name = "dsee-ffi"
+version = "0.1.0"
+edition = "2021"
+description = "C ABI for the DSEE HX kernel (offline + streaming)"
+license = "MIT"
+
+[lib]
+name = "dseehx"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+dsee-kern = { path = "../dsee-kern" }

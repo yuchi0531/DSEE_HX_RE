@@ -53,17 +53,17 @@ pub(crate) struct Session {
     pub(crate) mem: Vec<u8>,
     pub(crate) cfg: DseeCfg,
     pub(crate) source: DseeSource,
-    delay: [i32; 7],
-    gain: f64,
-    ring0: Vec<f32>,
-    ring1: Vec<f32>,
-    hist0: Vec<f32>,
-    hist1: Vec<f32>,
-    lag: i32,
-    hidx: i32,
-    n_in: usize,
-    n_out: usize,
-    hop_chunk: usize,
+    pub(crate) delay: [i32; 7],
+    pub(crate) gain: f64,
+    pub(crate) ring0: Vec<f32>,
+    pub(crate) ring1: Vec<f32>,
+    pub(crate) hist0: Vec<f32>,
+    pub(crate) hist1: Vec<f32>,
+    pub(crate) lag: i32,
+    pub(crate) hidx: i32,
+    pub(crate) n_in: usize,
+    pub(crate) n_out: usize,
+    pub(crate) hop_chunk: usize,
 }
 
 fn emit_hops<F: FnMut(usize, usize)>(on_hop: &mut Option<F>, done: usize, total: usize) {
@@ -101,7 +101,7 @@ pub(crate) fn open_session_pub(
     open_session(info, output_rate, output_bits, enable)
 }
 
-fn open_session(info: &MediaInfo, output_rate: i32, output_bits: &str, enable: bool) -> Result<Session> {
+pub(crate) fn open_session(info: &MediaInfo, output_rate: i32, output_bits: &str, enable: bool) -> Result<Session> {
     let out_bits_i = wav::normalize_bits(output_bits)? as i32;
     let facts = media::to_facts(info);
     let mut source = DseeSource {
@@ -161,6 +161,13 @@ fn open_session(info: &MediaInfo, output_rate: i32, output_bits: &str, enable: b
     let n_out = (cfg.rs_out * 2) as usize;
     let hop_chunk = ((cfg.src as usize / (cfg.rs_in as usize).max(1)) / 2).max(256);
 
+    if std::env::var_os("DSEE_DEBUG").is_some() {
+        eprintln!(
+            "cfg: mode={} src={} dst={} rs_in={} rs_out={} f76={} f80={} upmode={} delay={:?} gain={}",
+            source.mode, cfg.src, cfg.dst, cfg.rs_in, cfg.rs_out, cfg.f76, cfg.f80,
+            cfg.upmode, delay, gain_f
+        );
+    }
     Ok(Session {
         mem,
         cfg,
@@ -179,7 +186,7 @@ fn open_session(info: &MediaInfo, output_rate: i32, output_bits: &str, enable: b
     })
 }
 
-fn process_hops(sess: &mut Session, pcm: &[i32], hops: usize, out: &mut [f32]) -> Result<()> {
+pub(crate) fn process_hops(sess: &mut Session, pcm: &[i32], hops: usize, out: &mut [f32]) -> Result<()> {
     debug_assert_eq!(pcm.len(), hops * sess.n_in);
     debug_assert_eq!(out.len(), hops * sess.n_out);
     let rc = unsafe {

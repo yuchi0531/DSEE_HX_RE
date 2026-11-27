@@ -834,6 +834,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "dsee-cli"
+version = "0.1.0"
+dependencies = [
+ "dsee-kern",
+]
+
+[[package]]
+name = "dsee-ffi"
+version = "0.1.0"
+dependencies = [
+ "dsee-kern",
+]
+
+[[package]]
 name = "dsee-kern"
 version = "0.1.0"
 dependencies = [

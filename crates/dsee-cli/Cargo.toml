@@ -1,0 +1,13 @@
+[package]
+name = "dsee-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Offline DSEE HX converter (Music Center filter port)"
+license = "MIT"
+
+[[bin]]
+name = "dseehx"
+path = "src/main.rs"
+
+[dependencies]
+dsee-kern = { path = "../dsee-kern" }

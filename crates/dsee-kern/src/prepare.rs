@@ -528,3 +528,13 @@ mod tests {
         assert_eq!(output_rate_for_up(22_050, 4), 176_400);
     }
 }
+
+/// Force F76 level (1..=16); 0 restores automatic content-based selection.
+pub fn set_level_override(level: i32) {
+    unsafe { crate::ffi::dsee_set_level_override(level) };
+}
+
+/// Enable/disable the HEQ pre-filter (default: enabled).
+pub fn set_heq_enabled(enabled: bool) {
+    unsafe { crate::ffi::dsee_set_heq_enabled(if enabled { 1 } else { 0 }) };
+}

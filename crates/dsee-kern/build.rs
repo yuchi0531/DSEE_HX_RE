@@ -14,6 +14,12 @@ fn main() {
     } else if which("gcc") {
         build.compiler("gcc");
     }
+    // The upstream sources are Windows-oriented: shim __declspec(dllexport).
+    // (frame.c / upsample.c already guard <windows.h> with #ifdef _WIN32.)
+    let compat = native.join("compat/msvc_compat.h");
+    if !cfg!(windows) {
+        build.flag("-include").flag(&compat);
+    }
     build
         .std("c11")
         .flag_if_supported("-ffp-contract=off")
@@ -60,8 +66,15 @@ fn main() {
 }
 
 fn which(name: &str) -> bool {
-    std::process::Command::new("where")
-        .arg(name)
+    // `where` on Windows, `command -v` elsewhere. Falling through to cc's
+    // default compiler is also fine, this only prefers gcc explicitly.
+    let (prog, args): (&str, &[&str]) = if cfg!(windows) {
+        ("where", &[name])
+    } else {
+        ("sh", &["-c", "command -v gcc >/dev/null 2>&1"])
+    };
+    std::process::Command::new(prog)
+        .args(args)
         .output()
         .map(|o| o.status.success())
         .unwrap_or(false)

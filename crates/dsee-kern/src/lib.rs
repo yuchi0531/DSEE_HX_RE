@@ -11,6 +11,7 @@ mod ffi;
 mod media;
 mod prepare;
 mod process;
+mod stream;
 mod wav;
 
 pub use batch::{
@@ -27,9 +28,11 @@ pub use media::{
     decode_s32le_stereo, detect_media_tools_in_app_dir, media_tools_info, probe,
     set_ffmpeg_override, set_ffprobe_override, MediaInfo, MediaToolsInfo,
 };
+pub use stream::DseeStream;
 pub use prepare::{
     analyze_track, clear_prepared, drop_prepared, ensure_prepared, file_output_bits,
     file_output_codec, file_resample_rate, process_file_cached, set_advanced_dsp,
+    set_heq_enabled, set_level_override,
     TrackAnalysis,
 };
 pub use process::{
